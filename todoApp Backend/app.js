@@ -1,29 +1,46 @@
 // Core Module
 const path = require("path");
 
-// External Module
+// External Modules
 const express = require("express");
+const cors = require("cors");
+const mongoose = require("mongoose");
 
-const { default: mongoose } = require("mongoose");
-const DB_PATH =
-  "mongodb+srv://root:root@cluster0.waejye2.mongodb.net/todo?retryWrites=true&w=majority&appName=Cluster0";
-
-const app = express();
-app.use(express.urlencoded());
-app.use(express.static(path.join(rootDir, "public")));
+// Custom Modules
+const todoItemsRouter = require("./routes/todoItemsRouter");
 const errorsController = require("./controllers/errors");
-app.use(errorsController.pageNotFound);
+
+// Constants
+const DB_PATH =
+  "mongodb+srv://krish5932n_db_user:7DpZokr3rfNmBlfP@todo.4xodh5i.mongodb.net/";
 
 const PORT = 3000;
 
+// Initialize Express App
+const app = express();
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use("/api/todo", todoItemsRouter);
+
+// 404 Error Handler
+app.use(errorsController.pageNotFound);
+
+// Database Connection & Server Startup
 mongoose
   .connect(DB_PATH)
   .then(() => {
-    console.log("Connected to Mongo");
+    console.log("✅ Connected to MongoDB successfully");
     app.listen(PORT, () => {
-      console.log(`Server running on address http://localhost:${PORT}`);
+      console.log(`🚀 Server running on address http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
-    console.log("Error while connecting to Mongo: ", err);
+    console.log("❌ Error while connecting to MongoDB: ", err);
   });
+
+module.exports = app;
